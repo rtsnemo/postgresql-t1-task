@@ -1,0 +1,50 @@
+services:
+  postgres_primary:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    container_name: postgres_t1_primary
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: t1_task_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_primary_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_preload_libraries=pg_cron"
+      - "-c"
+      - "cron.database_name=t1_task_db"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "max_replication_slots=10"
+      - "-c"
+      - "max_wal_senders=10"
+
+  postgres_replica:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    container_name: postgres_t1_replica
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: t1_task_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_replica_data:/var/lib/postgresql/data
+      - ./db/replica-init:/docker-entrypoint-initdb.d
+    depends_on:
+      - postgres_primary
+
+volumes:
+  postgres_primary_data:
+  postgres_replica_data:

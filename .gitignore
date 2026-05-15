@@ -1,0 +1,17 @@
+.vscode/
+.idea/
+
+*.log
+*.tmp
+
+.DS_Store
+Thumbs.db
+
+.env
+.env.*
+
+bin/
+obj/
+
+postgres_primary_data/
+postgres_replica_data/
